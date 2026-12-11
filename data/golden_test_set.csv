@@ -1,0 +1,13 @@
+id,question,page,reference_answer,required_facts
+Q1,What time do the hostel gates close on a Saturday?,1,"On Saturdays and Sundays, the hostel gates close at 11:30 pm.",11:30 pm
+Q2,Can I keep an electric kettle in my room?,3,"Electric kettles, heaters and induction cooktops are prohibited in student rooms.",electric kettle|prohibited
+Q3,I am going home for a week. Can I get money back for meals?,2,A meal rebate is available for absences of at least five consecutive days.,meal rebate|five consecutive days
+Q4,When and where do I file my meal rebate form?,2,Submit the rebate form to the mess office at least two days before leaving.,mess office|two days before leaving
+Q5,How much will I pay for a replacement room key?,3,The replacement key fee is Rs 300.,rs 300
+Q6,Where can my guests meet me?,1,Guests can visit the common lounge between 4 pm and 8 pm.,common lounge
+Q7,How long does a laundry booking last?,5,A booking lasts forty-five minutes.,forty five minutes
+Q8,Until what time is the reading room open?,6,The reading room opens at 6 am and closes at midnight.,midnight
+Q9,When can I collect a parcel from reception?,8,Collect parcels at the reception counter from noon to 7 pm.,noon|7 pm
+Q10,Where do I park my bicycle?,9,Park bicycles in the racks beside Block B.,beside block b
+X1,What is the placement record of the college?,,,
+X2,What is the Wi-Fi password for the hostel?,,,

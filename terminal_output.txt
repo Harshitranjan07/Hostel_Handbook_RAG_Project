@@ -1,0 +1,147 @@
+
+========== STEP 0: RUN INFO ==========
+Student / team : Student name / roll number pending
+Document       : hostel_handbook_scanned.pdf
+Python version : 3.12.16
+Libraries      : pypdfium2==5.13.0, pypdf==6.21.4, sentence-transformers==6.3.0, chromadb==1.5.9, rank-bm25==0.2.2, transformers==5.27.0, torch==2.15.0
+OCR engine     : Tesseract.js 7.0.0 (WASM, English)
+LLM used       : Qwen/Qwen2.5-0.5B-Instruct
+Run started    : 2026-12-11T15:07:34+05:30
+
+========== STEP 1: LOAD & EXTRACT (IMAGE TO TEXT) ==========
+File: hostel_handbook_scanned.pdf
+Pages loaded: 10
+Page | Text layer chars | Images | OCR chars | Method
+   1 |                0 |      1 |       650 | OCR (Tesseract, 300 dpi)
+   2 |                0 |      1 |       635 | OCR (Tesseract, 300 dpi)
+   3 |                0 |      1 |       631 | OCR (Tesseract, 300 dpi)
+   4 |                0 |      1 |       506 | OCR (Tesseract, 300 dpi)
+   5 |                0 |      1 |       501 | OCR (Tesseract, 300 dpi)
+   6 |                0 |      1 |       440 | OCR (Tesseract, 300 dpi)
+   7 |                0 |      1 |       485 | OCR (Tesseract, 300 dpi)
+   8 |                0 |      1 |       435 | OCR (Tesseract, 300 dpi)
+   9 |                0 |      1 |       458 | OCR (Tesseract, 300 dpi)
+  10 |                0 |      1 |       512 | OCR (Tesseract, 300 dpi)
+Total characters: 5253
+
+========== STEP 2: CLEAN ==========
+Characters before cleaning: 5253
+Characters after cleaning : 4420
+Method                      | Count
+Whitespace Removal          | 60
+Header and Footer Removal   | 20
+Page Number Removal         | 10
+Duplicate Text Removal      | 0
+Text Normalization          | 2
+--- Sample BEFORE (page 1, first 300 characters) ---
+GREENFIELD COLLEGE | HOSTEL HANDBOOK
+
+Rooms and Timings
+
+Gate hours
+
+On Saturdays and Sundays, the hostel gates close at 11:30 pm. On
+weekdays, the gates close at 10:30 pm. After closing, students must
+sign the late-entry register at the security desk.
+
+Visitor policy
+
+Guests can visit the common lo
+--- Sample AFTER (page 1, first 300 characters) ---
+Rooms and Timings Gate hours On Saturdays and Sundays, the hostel gates close at 11:30 pm. On weekdays, the gates close at 10:30 pm. After closing, students must sign the late-entry register at the security desk. Visitor policy Guests can visit the common lounge between 4 pm and 8 pm. Student rooms 
+
+========== STEP 3: CHUNK (SEMANTIC) ==========
+Method: Semantic Chunking using adjacent-sentence cosine similarity
+Parameters: model=sentence-transformers/all-MiniLM-L6-v2, similarity_threshold=0.3, min_chars=95, max_chars=500, never across pages
+Number of chunks: 27
+Chunk length (characters): min 34 | avg 163 | max 325
+--- Sample chunk 1 ---
+id: p1_c00 | metadata: page 1
+Rooms and Timings Gate hours On Saturdays and Sundays, the hostel gates close at 11:30 pm. On weekdays, the gates close at 10:30 pm.
+--- Sample chunk 2 ---
+id: p1_c01 | metadata: page 1
+After closing, students must sign the late-entry register at the security desk. Visitor policy Guests can visit the common lounge between 4 pm and 8 pm. Student rooms are closed to guests.
+
+========== STEP 4: EMBED ==========
+Model: sentence-transformers/all-MiniLM-L6-v2 (SBERT)
+Embedding dimension: 384
+Vectors created: 27
+Time taken: 0.07 s
+
+========== STEP 5: VECTOR STORE ==========
+Store: ChromaDB
+Collection / index name: hostel_handbook
+Vectors stored: 27
+Distance metric: cosine
+
+========== STEP 6: RETRIEVE (HYBRID SEARCH) ==========
+Question: I am going home for a week. Can I get money back for meals?
+Rank | Chunk id | Page | Dense rank | BM25 rank | RRF score
+   1 | p2_c01   |    2 | 2          | 1         | 0.0325
+   2 | p6_c00   |    6 | 20         | 2         | 0.0286
+   3 | p2_c00   |    2 | 1          | -         | 0.0164
+
+========== STEP 7: ANSWERS ==========
+Evidence filter: cross-encoder/ms-marco-MiniLM-L6-v2, threshold 0.20
+Q1: What time do the hostel gates close on a Saturday?
+A1: Rooms and Timings Gate hours On Saturdays and Sundays, the hostel gates close at 11:30 pm. [page 1]
+Sources: p1_c00, p9_c01, p1_c02
+Refused: NO
+----------
+Q2: Can I keep an electric kettle in my room?
+A2: Safety and Support Electrical appliances Electric kettles, heaters and induction cooktops are prohibited in student rooms. [page 3]
+Sources: p3_c00, p6_c00, p1_c02
+Refused: NO
+----------
+Q3: What is the placement record of the college?
+A3: I couldn't find this in the document.
+Sources: p4_c00, p2_c03, p9_c02
+Refused: YES
+----------
+Q4: Who should I call if there is an active water leak?
+A4: For an active water leak, call the security desk immediately. [page 3]
+Sources: p3_c01, p10_c01, p4_c01
+Refused: NO
+----------
+
+========== STEP 8: EVALUATION (K = 3) ==========
+
+Pipeline: Naive RAG
+ID  | Hit@3 | RR   | Correctness | Faithfulness | Refused
+Q1  | 1     | 1.00 | 1.00        | 1.00         | no
+Q2  | 1     | 1.00 | 1.00        | 1.00         | no
+Q3  | 1     | 1.00 | 0.00        | -            | yes
+Q4  | 1     | 1.00 | 1.00        | 1.00         | no
+Q5  | 1     | 1.00 | 1.00        | 1.00         | no
+Q6  | 1     | 1.00 | 0.00        | -            | yes
+Q7  | 1     | 1.00 | 1.00        | 1.00         | no
+Q8  | 1     | 1.00 | 1.00        | 1.00         | no
+Q9  | 1     | 1.00 | 1.00        | 1.00         | no
+Q10 | 1     | 1.00 | 1.00        | 1.00         | no
+X1  | -     | -    | -           | -            | yes
+X2  | -     | -    | -           | -            | yes
+
+Pipeline: Required (Hybrid)
+ID  | Hit@3 | RR   | Correctness | Faithfulness | Refused
+Q1  | 1     | 1.00 | 1.00        | 1.00         | no
+Q2  | 1     | 1.00 | 1.00        | 1.00         | no
+Q3  | 1     | 0.33 | 0.00        | -            | yes
+Q4  | 1     | 1.00 | 1.00        | 1.00         | no
+Q5  | 1     | 1.00 | 1.00        | 1.00         | no
+Q6  | 1     | 1.00 | 0.00        | -            | yes
+Q7  | 1     | 1.00 | 1.00        | 1.00         | no
+Q8  | 1     | 1.00 | 1.00        | 1.00         | no
+Q9  | 1     | 1.00 | 1.00        | 1.00         | no
+Q10 | 1     | 1.00 | 1.00        | 1.00         | no
+X1  | -     | -    | -           | -            | yes
+X2  | -     | -    | -           | -            | yes
+
+---------- SUMMARY ----------
+Pipeline           | Hit@3 | MRR  | Correctness | Faithfulness | Refusal rate
+Naive RAG          | 1.00  | 1.00 | 0.80        | 1.00         | 1.00 (2 of 2)
+Required (Hybrid)  | 1.00  | 0.93 | 0.80        | 1.00         | 1.00 (2 of 2)
+Wrongly refused in-scope questions: Naive RAG 2 | Required (Hybrid) 2
+Average time per question: Naive RAG 0.37 s | Required (Hybrid) 0.38 s
+Saved per-question results to results.csv
+
+========== RUN COMPLETE: 27.0 s ==========

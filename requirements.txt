@@ -1,0 +1,7 @@
+pypdfium2==5.13.0
+pypdf==6.21.4
+sentence-transformers==6.3.0
+chromadb==1.5.9
+rank-bm25==0.2.2
+transformers==5.27.0
+torch==2.15.0
